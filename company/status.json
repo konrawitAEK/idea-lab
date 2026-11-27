@@ -1,15 +1,16 @@
 {
   "updated": "2026-11-28",
   "project": "kiw-mai-son",
-  "run": "ให้ Opus เลือกงานเอง",
+  "run": "MD เดินเองค้างคืน — รอบ T4",
   "note": "สถานะล่าสุดจากการรัน company (Workflow) จริง — อัปเดตทุกครั้งที่รันเสร็จ",
   "activities": [
-    { "role": "MD", "model": "opus", "text": "วางแผน: เลือก T2, T3 (needs ครบบน main)" },
-    { "role": "Senior", "model": "sonnet", "text": "build T3: สร้างตาราง + exclusion constraint (btree_gist)", "status": "done" },
-    { "role": "QA", "model": "sonnet", "text": "ตรวจ T3: ผ่าน Done when → พร้อมรีวิว", "status": "done" },
-    { "role": "MD", "model": "opus", "text": "merge PR #2 เข้า main (CI เขียว)", "status": "done" }
+    { "role": "MD", "model": "opus", "text": "sync main + วางแผน: เลือก T4" },
+    { "role": "Senior", "model": "sonnet", "text": "build T4: Booking API (slots/create/cancel) + verify LIFF token", "status": "done" },
+    { "role": "QA", "model": "sonnet", "text": "ตรวจ T4: 51 tests ผ่าน, 409 กันจองซ้ำ → พร้อมรีวิว", "status": "done" },
+    { "role": "MD", "model": "opus", "text": "merge PR #3 เข้า main (CI เขียว)", "status": "done" }
   ],
-  "merged": ["T2 (PR #1)", "T3 (PR #2)"],
-  "tokens": 260696,
-  "next": "T4 — ใช้ availability API ของ T2 ต่อ"
+  "merged": ["T2 (#1)", "T3 (#2)", "T4 (#3)"],
+  "onMain": ["T1", "T2", "T3", "T4"],
+  "next": "T5 — LIFF customer page",
+  "humanTodo": "H5 deploy จริง: ตั้ง secret LINE_LOGIN_CHANNEL_ID, ลอง LIFF token + 409 บนมือถือ"
 }
