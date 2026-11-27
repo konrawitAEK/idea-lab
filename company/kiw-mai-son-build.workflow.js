@@ -20,17 +20,27 @@ export const meta = {
   whenToUse: "สร้างฟีเจอร์ของคิวไม่ซ้อนต่อจาก TASKS.md แบบแบ่งงานข้ามโมเดลให้ประหยัด token",
   phases: [
     { title: "วางแผน", detail: "Opus อ่าน TASKS.md เลือกงานที่ทำได้", model: "opus" },
-    { title: "ลงมือ", detail: "Haiku/Sonnet ทำแต่ละงานใน worktree แยก + เปิด PR" },
+    { title: "ลงมือ", detail: "Haiku/Sonnet ทำแต่ละงานทีละงาน + เปิด PR" },
     { title: "ตรวจงาน", detail: "Sonnet ตรวจกับ Done-when" },
     { title: "สรุป", detail: "Opus สรุปสถานะให้รีวิว", model: "opus" },
   ],
 };
 
-// งานกี่ชิ้นต่อรอบ (คุมให้ < 10 agent: 1 plan + N build + N verify + 1 summary)
-const MAX_TASKS = 3;
+// ---- args (ดู company/README.md) --------------------------------------------
+// repoDir : path เต็มของ repo kiw-mai-son ที่ clone แล้ว (จำเป็น ถ้าไม่ได้รันจากในนั้น)
+// onlyTask: ทำเฉพาะงานนี้ เช่น "T2" (ข้ามการวางแผน)
+// tier    : tier ของ onlyTask (ค่าเริ่ม sonnet)
+// maxTasks: จำนวนงานต่อรอบ ถ้าให้ Opus วางแผน (ค่าเริ่ม 2)
+const REPO = args?.repoDir ?? ".";
+const ONLY_TASK = args?.onlyTask ?? null;
+const ONLY_TIER = args?.tier ?? "sonnet";
+const MAX_TASKS = args?.maxTasks ?? 2;
 
+// ทำงานทีละงานตามลำดับ (ไม่ใช้ worktree) — ปลอดภัยกับ repo เดียว/นेสted repo
 // map tier -> โมเดลจริง
 const MODEL = { haiku: "haiku", sonnet: "sonnet", opus: "opus" };
+
+const CWD = `ทำงานในโฟลเดอร์ repo: ${REPO}\n(cd เข้าไปก่อนทุกครั้ง; อ่าน ${REPO}/CLAUDE.md และ ${REPO}/TASKS.md แล้วทำตามเคร่งครัด)`;
 
 const PLAN_SCHEMA = {
   type: "object",
@@ -78,59 +88,59 @@ const VERIFY_SCHEMA = {
   required: ["id", "meetsDoneWhen", "issues", "verdict"],
 };
 
-// ---- Phase 1: วางแผน (Opus lead) --------------------------------------------
-phase("วางแผน");
-const plan = await agent(
-  `คุณเป็นหัวหน้าทีม (Tech Lead) ของโปรเจกต์ kiw-mai-son.
-อ่าน CLAUDE.md และ TASKS.md ในโฟลเดอร์นี้ให้ครบ.
+// ---- Phase 1: วางแผน (Opus lead) — ข้ามถ้าระบุ onlyTask ----------------------
+let tasks;
+if (ONLY_TASK) {
+  tasks = [{ id: ONLY_TASK, title: ONLY_TASK, tier: ONLY_TIER, why: "ระบุด้วย onlyTask" }];
+  log(`เจาะงานเดียว: ${ONLY_TASK}[${ONLY_TIER}]`);
+} else {
+  phase("วางแผน");
+  const plan = await agent(
+    `คุณเป็นหัวหน้าทีม (Tech Lead) ของโปรเจกต์ kiw-mai-son.
+${CWD}
 เลือกงานที่ "ทำได้ตอนนี้" ไม่เกิน ${MAX_TASKS} งาน: ต้องไม่ใช่ [HUMAN], ไม่มีบรรทัด BLOCKED:, และทุก needs: ถูกติ๊กแล้วบน main, และยังไม่มี PR เปิดค้างสำหรับงานนั้น.
-เลือกเฉพาะงานที่ "เป็นอิสระต่อกัน" (แก้คนละไฟล์/โมดูล) เพื่อทำพร้อมกันได้ไม่ชนกัน.
-กำหนด tier ต่อแต่ละงาน: haiku สำหรับงานกลไกชัดเจน/เล็ก, sonnet สำหรับงานที่ต้องออกแบบ/ตรรกะ/UI.
-ถ้าไม่มีงานทำได้เลย ส่ง tasks ว่างและอธิบายใน note.
-ส่งเฉพาะข้อมูลตาม schema เท่านั้น.`,
-  { phase: "วางแผน", model: MODEL.opus, schema: PLAN_SCHEMA },
-);
-
-if (!plan || plan.tasks.length === 0) {
-  log(`ไม่มีงานที่ทำได้: ${plan?.note ?? "วางแผนไม่สำเร็จ"}`);
-  return { planned: 0, note: plan?.note ?? "no plan", results: [] };
+เรียงตามลำดับใน TASKS.md. กำหนด tier: haiku สำหรับงานกลไกชัดเจน/เล็ก, sonnet สำหรับงานที่ต้องออกแบบ/ตรรกะ/UI.
+ถ้าไม่มีงานทำได้เลย ส่ง tasks ว่างและอธิบายใน note. ส่งเฉพาะข้อมูลตาม schema.`,
+    { phase: "วางแผน", model: MODEL.opus, schema: PLAN_SCHEMA },
+  );
+  if (!plan || plan.tasks.length === 0) {
+    log(`ไม่มีงานที่ทำได้: ${plan?.note ?? "วางแผนไม่สำเร็จ"}`);
+    return { planned: 0, note: plan?.note ?? "no plan", results: [] };
+  }
+  tasks = plan.tasks.slice(0, MAX_TASKS);
+  log(`เลือก ${tasks.length} งาน: ${tasks.map((t) => `${t.id}[${t.tier}]`).join(", ")}`);
 }
 
-const tasks = plan.tasks.slice(0, MAX_TASKS);
-log(`เลือก ${tasks.length} งาน: ${tasks.map((t) => `${t.id}[${t.tier}]`).join(", ")}`);
-
-// ---- Phase 2+3: ลงมือ (worktree แยก) แล้วตรวจ — pipeline ไม่มี barrier --------
-const results = await pipeline(
-  tasks,
-  // stage 1: build — แต่ละงานใน worktree ของตัวเอง (กันแก้ไฟล์ชนกัน), โมเดลตาม tier
-  (task) =>
-    agent(
-      `คุณเป็น developer ในทีม kiw-mai-son. ทำ "งาน ${task.id}: ${task.title}" จาก TASKS.md ให้เสร็จ ตามกติกาใน CLAUDE.md.
+// ---- Phase 2+3: ลงมือทีละงาน (ไม่ worktree) แล้วตรวจ -------------------------
+// ทำตามลำดับเพื่อกัน git สลับ branch ชนกันใน checkout เดียว
+const verify = [];
+for (const task of tasks) {
+  phase("ลงมือ");
+  const build = await agent(
+    `คุณเป็น developer ในทีม kiw-mai-son. ทำ "งาน ${task.id}: ${task.title}" ให้เสร็จ.
+${CWD}
 ขั้นตอน:
-1. สร้าง branch ai/${task.id.toLowerCase()}-<ชื่อสั้น> จาก main.
-2. เขียนโค้ดเฉพาะงานนี้. รัน lint + test จนทุกข้อใต้ "Done when" ผ่าน. วางคำสั่งและผลในสรุป.
-3. ติ๊กงานใน TASKS.md บน branch + เพิ่ม 1 บรรทัดใต้ Log.
-4. commit (ห้าม commit secret), push branch, เปิด PR ไปยัง main หัวข้อ "${task.id}: ${task.title}" พร้อมเช็กลิสต์ว่าคนต้องตรวจอะไรบนมือถือจริง.
-ห้าม push main, ห้าม merge, ห้ามเพิ่มบริการเสียเงิน.
+1. git checkout main && git pull. สร้าง branch ai/${task.id.toLowerCase()}-<ชื่อสั้น>.
+2. เขียนโค้ดเฉพาะงานนี้ ตามสเปกของ ${task.id} ใน TASKS.md. รัน lint + test + typecheck จนทุกข้อใต้ "Done when" ผ่าน. วางคำสั่งและผลจริงในสรุป.
+3. ติ๊กงาน ${task.id} ใน TASKS.md บน branch + เพิ่ม 1 บรรทัดใต้ Log.
+4. commit (ห้าม commit secret; ลงท้าย message ด้วย: Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>), push branch, เปิด PR ไป main หัวข้อ "${task.id}: ${task.title}" พร้อมเช็กลิสต์ว่าคนต้องตรวจอะไรบนมือถือจริง.
+ห้าม push main, ห้าม merge, ห้ามเพิ่มบริการเสียเงิน, ห้ามแตะงาน [HUMAN].
 ถ้าติด (ต้อง secret/บัญชี/สเปกไม่ชัด) ใส่บรรทัด BLOCKED: ใต้งาน เปิด draft PR เท่าที่ทำได้ แล้วหยุด — รายงานใน blocked.
 ส่งข้อมูลตาม schema.`,
-      { phase: "ลงมือ", label: `build:${task.id}`, model: MODEL[task.tier], isolation: "worktree", schema: BUILD_SCHEMA },
-    ),
-  // stage 2: verify — Sonnet QA ตรวจกับ Done-when (อ่าน diff/PR ของงานนั้น)
-  (build, task) =>
-    build == null
-      ? null
-      : agent(
-          `คุณเป็น QA ของ kiw-mai-son. ตรวจงาน ${task.id}: ${task.title}.
-ดู branch ${build.branch} และ PR (${build.prUrl || "ยังไม่มีลิงก์"}) เทียบกับหัวข้อ "Done when" ของงานนี้ใน TASKS.md.
-รัน test ซ้ำถ้าจำเป็น. ตัดสินตรงไปตรงมา: ตรงครบไหม, มีอะไรต้องแก้, สรุป verdict.
-ส่งข้อมูลตาม schema.`,
-          { phase: "ตรวจงาน", label: `verify:${task.id}`, model: MODEL.sonnet, schema: VERIFY_SCHEMA },
-        ),
-);
+    { phase: "ลงมือ", label: `build:${task.id}`, model: MODEL[task.tier] ?? MODEL.sonnet, schema: BUILD_SCHEMA },
+  );
+  if (!build) { log(`${task.id}: build ล้มเหลว`); continue; }
 
-// pipeline() คืนผลของ stage สุดท้าย (verify) ต่อ item; verify พก id กลับมาด้วย
-const verify = results.filter(Boolean);
+  phase("ตรวจงาน");
+  const v = await agent(
+    `คุณเป็น QA ของ kiw-mai-son. ตรวจงาน ${task.id}: ${task.title}.
+${CWD}
+ดู branch ${build.branch} และ PR (${build.prUrl || "ยังไม่มีลิงก์"}) เทียบกับหัวข้อ "Done when" ของ ${task.id} ใน TASKS.md.
+checkout branch นั้นแล้วรัน test ซ้ำเองเพื่อยืนยัน. ตัดสินตรงไปตรงมา: ตรงครบไหม, มีอะไรต้องแก้, verdict. ส่งข้อมูลตาม schema.`,
+    { phase: "ตรวจงาน", label: `verify:${task.id}`, model: MODEL.sonnet, schema: VERIFY_SCHEMA },
+  );
+  if (v) verify.push({ ...v, branch: build.branch, prUrl: build.prUrl, blocked: build.blocked });
+}
 
 // ---- Phase 4: สรุป (Opus) ----------------------------------------------------
 phase("สรุป");
