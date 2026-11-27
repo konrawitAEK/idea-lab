@@ -18,7 +18,7 @@ Opus             สรุปว่าอะไรพร้อมรีวิว
 
 - **ไม่รันเอง** — ต้องสั่งทุกครั้ง (ใช้หลาย agent, คิดเงิน)
 - รัน **จากในโฟลเดอร์ repo kiw-mai-son ที่ clone แล้ว** (ไม่ใช่โฟลเดอร์ idea-lab) เพราะ agent ต้องเห็น `CLAUDE.md` + `TASKS.md` + โค้ดจริง และต้องมีสิทธิ์ push + เปิด PR (ล็อกอิน `gh` ไว้แล้ว)
-- ตัว workflow **ไม่ merge** ให้ — เปิด PR ไว้ คุณรีวิว/merge เองตอนกลางคืน (ตรงกับ ROUTINE-SETUP.md)
+- **การ merge:** ค่าเริ่มต้น `autoMerge: true` — MD (Opus) จะ merge **เฉพาะ PR ที่ QA ตัดสิน "พร้อมรีวิว" + ไม่มี blocker + CI เขียว** (squash + ลบ branch); อย่างอื่นปล่อย PR ไว้ให้คนดู. ตั้ง `autoMerge:false` เพื่อให้คน merge เองทุกตัว (โหมดเดิมตาม ROUTINE-SETUP.md). หมายเหตุ: build/QA agent ยัง "ห้าม merge" ตาม CLAUDE.md — การ merge เป็นขั้น MD แยกต่างหากที่สคริปต์สั่ง หลัง CI เขียว
 
 ## วิธีสั่งรัน
 

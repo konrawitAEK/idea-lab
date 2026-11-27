@@ -54,6 +54,11 @@
           <button id="dispatch" style="margin-top:10px">▶ สั่งงานใหม่ (ดูวิ่งส่งงาน)</button>
         </div>
         <div class="card">
+          <h2>สถานะล่าสุด (จริง) <span id="stUpdated" style="color:var(--muted);font-weight:400;font-size:0.72rem"></span></h2>
+          <div id="statusList" style="display:flex;flex-direction:column;gap:5px;font-size:0.8rem"></div>
+          <div id="statusFoot" style="margin-top:8px;font-size:0.76rem;color:var(--muted)"></div>
+        </div>
+        <div class="card">
           <h2>นี่คืออะไร</h2>
           <p>ภาพจำลองให้ดูเพลิน ๆ ว่าทีมแบ่งงานข้ามโมเดลยังไง — <b>Opus</b> นำ, <b>Sonnet</b> งานกลาง, <b>Haiku</b> งานย่อย เพื่อประหยัด token</p>
           <p>ตัวที่ทำงานจริง (สร้างคิวไม่ซ้อนจาก TASKS.md) เป็น Workflow รันผ่าน Claude Code — ดู <code>company/README.md</code></p>
@@ -153,6 +158,38 @@
       document.getElementById("dispatch").addEventListener("click", () => {
         RELAY.forEach(([a, b, t], i) => setTimeout(() => goTo(staff.find((s) => s.id === a), b, t), i * 900));
       });
+
+      // ---- สถานะจริงจากการรัน company (Workflow) ----
+      const ROLE2ID = { MD: "md", HR: "hr", PM: "pm", "UX/UI": "ux", UX: "ux", Senior: "senior", Marketing: "mkt", Mkt: "mkt", Junior: "jr", QA: "qa" };
+      const C = { opus: "var(--opus)", sonnet: "var(--sonnet)", haiku: "var(--haiku)" };
+      let realActs = [];
+      fetch("../company/status.json")
+        .then((r) => (r.ok ? r.json() : null))
+        .then((s) => {
+          if (!s) return;
+          document.getElementById("stUpdated").textContent = `· ${s.updated} · ${s.run ?? ""}`;
+          document.getElementById("statusList").innerHTML = s.activities
+            .map((a) => `<div><span style="color:${C[a.model] || "#fff"};font-weight:700">${a.role}</span> <span style="color:var(--muted)">[${a.model}]</span> ${a.text} ${a.status === "done" ? "✅" : ""}</div>`)
+            .join("");
+          const foot = [];
+          if (s.merged?.length) foot.push("merged: " + s.merged.join(", "));
+          if (s.next) foot.push("ถัดไป: " + s.next);
+          if (s.tokens) foot.push(`~${Math.round(s.tokens / 1000)}k tokens`);
+          document.getElementById("statusFoot").textContent = foot.join(" · ");
+          // ให้ตัวการ์ตูนพูดข้อความจริง
+          realActs = s.activities.map((a) => ({ id: ROLE2ID[a.role] || "md", text: a.text.length > 26 ? a.text.slice(0, 25) + "…" : a.text }));
+        })
+        .catch(() => {});
+
+      // แทรกบับเบิลจริงเป็นระยะ (ถ้ามี) สลับกับ ambient
+      let ai = 0;
+      setInterval(() => {
+        if (!realActs.length) return;
+        const a = realActs[ai % realActs.length];
+        ai++;
+        const p = staff.find((s) => s.id === a.id);
+        if (p) { p.bubble = a.text; p.bt = tick + 150; }
+      }, 2600);
     </script>
   </body>
 </html>

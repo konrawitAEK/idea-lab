@@ -22,6 +22,7 @@ export const meta = {
     { title: "วางแผน", detail: "Opus อ่าน TASKS.md เลือกงานที่ทำได้", model: "opus" },
     { title: "ลงมือ", detail: "Haiku/Sonnet ทำแต่ละงานทีละงาน + เปิด PR" },
     { title: "ตรวจงาน", detail: "Sonnet ตรวจกับ Done-when" },
+    { title: "ปิดงาน (MD)", detail: "Opus merge PR ที่ QA ผ่าน + CI เขียว", model: "opus" },
     { title: "สรุป", detail: "Opus สรุปสถานะให้รีวิว", model: "opus" },
   ],
 };
@@ -35,6 +36,8 @@ const REPO = args?.repoDir ?? ".";
 const ONLY_TASK = args?.onlyTask ?? null;
 const ONLY_TIER = args?.tier ?? "sonnet";
 const MAX_TASKS = args?.maxTasks ?? 2;
+// autoMerge: ให้ MD merge PR ที่ QA ผ่าน + CI เขียวเอง (ค่าเริ่ม true). false = ปล่อยให้คน merge
+const AUTO_MERGE = args?.autoMerge ?? true;
 
 // ทำงานทีละงานตามลำดับ (ไม่ใช้ worktree) — ปลอดภัยกับ repo เดียว/นेสted repo
 // map tier -> โมเดลจริง
@@ -88,6 +91,16 @@ const VERIFY_SCHEMA = {
   required: ["id", "meetsDoneWhen", "issues", "verdict"],
 };
 
+const MERGE_SCHEMA = {
+  type: "object",
+  properties: {
+    id: { type: "string" },
+    merged: { type: "boolean" },
+    note: { type: "string", description: "ถ้าไม่ merge อธิบายเหตุผล (CI แดง/conflict/ฯลฯ)" },
+  },
+  required: ["id", "merged", "note"],
+};
+
 // ---- Phase 1: วางแผน (Opus lead) — ข้ามถ้าระบุ onlyTask ----------------------
 let tasks;
 if (ONLY_TASK) {
@@ -139,7 +152,25 @@ ${CWD}
 checkout branch นั้นแล้วรัน test ซ้ำเองเพื่อยืนยัน. ตัดสินตรงไปตรงมา: ตรงครบไหม, มีอะไรต้องแก้, verdict. ส่งข้อมูลตาม schema.`,
     { phase: "ตรวจงาน", label: `verify:${task.id}`, model: MODEL.sonnet, schema: VERIFY_SCHEMA },
   );
-  if (v) verify.push({ ...v, branch: build.branch, prUrl: build.prUrl, blocked: build.blocked });
+  let merged = false;
+  // ---- MD ปิดงาน: merge เฉพาะ PR ที่ QA ผ่าน + ไม่มี blocker + CI เขียว -------
+  if (AUTO_MERGE && v && v.verdict === "พร้อมรีวิว" && v.meetsDoneWhen && !build.blocked && build.prUrl) {
+    phase("ปิดงาน (MD)");
+    const md = await agent(
+      `คุณเป็น MD/หัวหน้าทีม kiw-mai-son. งาน ${task.id} ผ่าน QA แล้ว (verdict พร้อมรีวิว).
+${CWD}
+จัดการ PR ${build.prUrl} (branch ${build.branch}) ให้เข้า main:
+1. รอ CI ให้เขียวก่อน: gh pr checks ${build.prUrl} --watch
+2. ถ้า branch ตามหลัง main (ต้อง up-to-date ตาม branch protection) ให้ gh pr update-branch แล้วรอ CI เขียวอีกครั้ง
+3. ถ้า CI เขียวทั้งหมด → gh pr merge ${build.prUrl} --squash --delete-branch
+ห้าม merge ถ้า CI ไม่เขียว หรือมี conflict — ในกรณีนั้นอย่าฝืน ให้รายงาน merged=false พร้อมเหตุผลใน note และปล่อย PR ไว้ให้คนดู.
+ส่งข้อมูลตาม schema.`,
+      { phase: "ปิดงาน (MD)", label: `merge:${task.id}`, model: MODEL.opus, schema: MERGE_SCHEMA },
+    );
+    merged = !!md?.merged;
+    log(`${task.id}: ${merged ? "merged เข้า main แล้ว" : "ยังไม่ merge — " + (md?.note ?? "ไม่ทราบสาเหตุ")}`);
+  }
+  if (v) verify.push({ ...v, branch: build.branch, prUrl: build.prUrl, blocked: build.blocked, merged });
 }
 
 // ---- Phase 4: สรุป (Opus) ----------------------------------------------------
@@ -148,8 +179,9 @@ const summary = await agent(
   `คุณเป็นหัวหน้าทีม kiw-mai-son. นี่คือผลการตรวจงานรอบนี้ (JSON):
 ${JSON.stringify(verify, null, 2)}
 
-เขียนสรุปสั้น ภาษาไทย ให้เจ้าของโปรเจกต์รีวิวตอนกลางคืน:
-- งานไหน "พร้อมรีวิว" (ลิงก์ PR ถ้ามี) และต้องเช็กอะไรบนมือถือจริง
+เขียนสรุปสั้น ภาษาไทย ให้เจ้าของโปรเจกต์:
+- งานไหน merged เข้า main แล้ว (field merged=true)
+- งานไหน "พร้อมรีวิว แต่ยังไม่ merged" (ลิงก์ PR) และต้องเช็กอะไรบนมือถือจริง
 - งานไหน "ต้องแก้/บล็อก" และเพราะอะไร
 - งานถัดไปที่ควรทำรอบหน้า
 ตอบเป็นข้อความอย่างเดียว (ไม่ต้อง schema).`,

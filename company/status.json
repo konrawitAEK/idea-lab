@@ -1,0 +1,15 @@
+{
+  "updated": "2026-11-28",
+  "project": "kiw-mai-son",
+  "run": "ให้ Opus เลือกงานเอง",
+  "note": "สถานะล่าสุดจากการรัน company (Workflow) จริง — อัปเดตทุกครั้งที่รันเสร็จ",
+  "activities": [
+    { "role": "MD", "model": "opus", "text": "วางแผน: เลือก T2, T3 (needs ครบบน main)" },
+    { "role": "Senior", "model": "sonnet", "text": "build T3: สร้างตาราง + exclusion constraint (btree_gist)", "status": "done" },
+    { "role": "QA", "model": "sonnet", "text": "ตรวจ T3: ผ่าน Done when → พร้อมรีวิว", "status": "done" },
+    { "role": "MD", "model": "opus", "text": "merge PR #2 เข้า main (CI เขียว)", "status": "done" }
+  ],
+  "merged": ["T2 (PR #1)", "T3 (PR #2)"],
+  "tokens": 260696,
+  "next": "T4 — ใช้ availability API ของ T2 ต่อ"
+}
