@@ -111,6 +111,7 @@ if (ONLY_TASK) {
   const plan = await agent(
     `คุณเป็นหัวหน้าทีม (Tech Lead) ของโปรเจกต์ kiw-mai-son.
 ${CWD}
+**สำคัญ:** ก่อนอ่าน ต้อง sync main ให้ล่าสุดก่อน: git checkout main && git fetch origin && git merge --ff-only origin/main (ถ้า ff ไม่ได้ ใช้ git reset --hard origin/main). แล้วค่อยอ่าน TASKS.md จาก main ที่ sync แล้ว — งานที่ติ๊ก [x] ถือว่าเสร็จ อย่าหยิบซ้ำ.
 เลือกงานที่ "ทำได้ตอนนี้" ไม่เกิน ${MAX_TASKS} งาน: ต้องไม่ใช่ [HUMAN], ไม่มีบรรทัด BLOCKED:, และทุก needs: ถูกติ๊กแล้วบน main, และยังไม่มี PR เปิดค้างสำหรับงานนั้น.
 เรียงตามลำดับใน TASKS.md. กำหนด tier: haiku สำหรับงานกลไกชัดเจน/เล็ก, sonnet สำหรับงานที่ต้องออกแบบ/ตรรกะ/UI.
 ถ้าไม่มีงานทำได้เลย ส่ง tasks ว่างและอธิบายใน note. ส่งเฉพาะข้อมูลตาม schema.`,
