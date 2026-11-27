@@ -18,7 +18,7 @@
       .wrap { display: grid; grid-template-columns: 1fr 320px; gap: 14px; padding: 14px; }
       @media (max-width: 800px) { .wrap { grid-template-columns: 1fr; } }
       .stage { background: #0e1118; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
-      canvas { width: 100%; height: 440px; display: block; image-rendering: pixelated; }
+      canvas { width: 100%; height: 565px; display: block; image-rendering: pixelated; }
       .side { display: flex; flex-direction: column; gap: 12px; }
       .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
       h2 { font-size: 0.95rem; margin: 0 0 8px; }
@@ -36,7 +36,7 @@
     </header>
 
     <div class="wrap">
-      <div class="stage"><canvas id="c" width="640" height="440"></canvas></div>
+      <div class="stage"><canvas id="c" width="640" height="565"></canvas></div>
 
       <div class="side">
         <div class="card">
@@ -50,8 +50,25 @@
             <div class="role" style="border-color:var(--haiku)"><span>📣 Mkt</span><span>Haiku</span></div>
             <div class="role" style="border-color:var(--haiku)"><span>💻 Junior</span><span>Haiku</span></div>
             <div class="role" style="border-color:var(--haiku)"><span>🧪 QA</span><span>Haiku</span></div>
+            <div class="role" style="border-color:var(--haiku)"><span>📝 Content</span><span>Haiku</span></div>
+            <div class="role" style="border-color:var(--haiku)"><span>🎬 Video</span><span>Haiku</span></div>
+            <div class="role" style="border-color:var(--haiku)"><span>📱 Social</span><span>Haiku</span></div>
           </div>
           <button id="dispatch" style="margin-top:10px">▶ สั่งงานใหม่ (ดูวิ่งส่งงาน)</button>
+        </div>
+        <div class="card">
+          <h2>การตลาด &amp; คอนเทนต์ — เครื่องมือ &amp; บัญชี</h2>
+          <div style="font-size:0.8rem;line-height:1.6">
+            <div>📝 <b>Content</b> — คิดหัวข้อ/สคริปต์/แคปชัน/แฮชแท็ก · เครื่องมือ: <b>Claude (ฟรีในแผน)</b></div>
+            <div>🎬 <b>Video</b> — วางช็อต/ซับ/ตัดต่อ · เครื่องมือ: <b>CapCut (รุ่นฟรี)</b></div>
+            <div>📱 <b>Social</b> — ตั้งเวลาโพสต์ · เครื่องมือ: <b>TikTok Studio / Meta Business Suite / Metricool (ฟรี)</b></div>
+          </div>
+          <div style="margin-top:8px;font-size:0.78rem;color:var(--later)">
+            🔌 บัญชีที่เชื่อมอยู่ตอนนี้: <b>ยังไม่เชื่อมบัญชีใดเลย</b> — ฟรีทุกตัว, คุณล็อกอิน &amp; กดโพสต์เอง
+          </div>
+          <div style="margin-top:4px;font-size:0.76rem;color:var(--muted)">
+            ❌ ไม่โพสต์อัตโนมัติในกลุ่ม Facebook (ผิดกฎกลุ่ม) · หน้าคนจริง + คลิปจอจริงถ่ายเอง
+          </div>
         </div>
         <div class="card">
           <h2>สถานะล่าสุด (จริง) <span id="stUpdated" style="color:var(--muted);font-weight:400;font-size:0.72rem"></span></h2>
@@ -73,7 +90,8 @@
       const ZONES = [
         { label: "LEADERSHIP (Opus / Haiku)", y: 40, h: 110 },
         { label: "PRODUCT & DESIGN (Sonnet)", y: 175, h: 110 },
-        { label: "ENGINEERING & QA (Sonnet / Haiku)", y: 310, h: 115 },
+        { label: "ENGINEERING & QA (Sonnet / Haiku)", y: 310, h: 110 },
+        { label: "MARKETING & CONTENT (Haiku · เครื่องมือฟรี)", y: 445, h: 110 },
       ];
       const staff = [
         { id: "md", name: "MD", model: "opus", hx: 150, hy: 95, hair: "#f59e0b", shirt: "#78350f", crown: true },
@@ -84,8 +102,11 @@
         { id: "senior", name: "Senior", model: "sonnet", hx: 130, hy: 370, hair: "#a855f7", shirt: "#312e81" },
         { id: "jr", name: "Junior", model: "haiku", hx: 320, hy: 370, hair: "#34d399", shirt: "#064e3b" },
         { id: "qa", name: "QA", model: "haiku", hx: 500, hy: 370, hair: "#fbbf24", shirt: "#047857" },
+        { id: "content", name: "Content", model: "haiku", hx: 150, hy: 505, hair: "#fcd34d", shirt: "#92400e" },
+        { id: "video", name: "Video", model: "haiku", hx: 320, hy: 505, hair: "#67e8f9", shirt: "#155e75" },
+        { id: "social", name: "Social", model: "haiku", hx: 490, hy: 505, hair: "#f9a8d4", shirt: "#9d174d" },
       ];
-      const CHATTER = ["คิดอยู่…", "โค้ดเสร็จ!", "เทสผ่าน ✅", "รีวิวหน่อย", "ส่งต่อ →", "แก้บั๊ก", "ดีไซน์เสร็จ", "เปิด PR แล้ว", "ลด token", "ทำต่อ…"];
+      const CHATTER = ["คิดอยู่…", "โค้ดเสร็จ!", "เทสผ่าน ✅", "รีวิวหน่อย", "ส่งต่อ →", "แก้บั๊ก", "ดีไซน์เสร็จ", "เปิด PR แล้ว", "ลด token", "ทำต่อ…", "คิดหัวข้อคลิป", "เขียนสคริปต์", "ตัดใน CapCut", "ตั้งเวลาโพสต์", "แคปชัน+แฮชแท็ก"];
       staff.forEach((p) => { p.x = p.hx; p.y = p.hy; p.tx = p.hx; p.ty = p.hy; p.bubble = ""; p.bt = 0; p.wander = 60 + Math.random() * 120; });
 
       function roundRect(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
@@ -123,10 +144,10 @@
       let tick = 0;
       function frame() {
         tick++;
-        ctx.clearRect(0, 0, 640, 440);
+        ctx.clearRect(0, 0, 640, 565);
         ctx.strokeStyle = "#1e2433"; ctx.lineWidth = 1;
-        for (let g = 0; g < 640; g += 40) { ctx.beginPath(); ctx.moveTo(g, 0); ctx.lineTo(g, 440); ctx.stroke(); }
-        for (let g = 0; g < 440; g += 40) { ctx.beginPath(); ctx.moveTo(0, g); ctx.lineTo(640, g); ctx.stroke(); }
+        for (let g = 0; g < 640; g += 40) { ctx.beginPath(); ctx.moveTo(g, 0); ctx.lineTo(g, 565); ctx.stroke(); }
+        for (let g = 0; g < 565; g += 40) { ctx.beginPath(); ctx.moveTo(0, g); ctx.lineTo(640, g); ctx.stroke(); }
         ZONES.forEach((z) => {
           ctx.fillStyle = "rgba(255,255,255,0.03)"; ctx.fillRect(40, z.y, 560, z.h);
           ctx.fillStyle = "#64748b"; ctx.font = "11px sans-serif"; ctx.textAlign = "left"; ctx.fillText(z.label, 48, z.y + 16);
@@ -160,7 +181,7 @@
       });
 
       // ---- สถานะจริงจากการรัน company (Workflow) ----
-      const ROLE2ID = { MD: "md", HR: "hr", PM: "pm", "UX/UI": "ux", UX: "ux", Senior: "senior", Marketing: "mkt", Mkt: "mkt", Junior: "jr", QA: "qa" };
+      const ROLE2ID = { MD: "md", HR: "hr", PM: "pm", "UX/UI": "ux", UX: "ux", Senior: "senior", Marketing: "mkt", Mkt: "mkt", Junior: "jr", QA: "qa", Content: "content", Video: "video", Social: "social" };
       const C = { opus: "var(--opus)", sonnet: "var(--sonnet)", haiku: "var(--haiku)" };
       let realActs = [];
       fetch("../company/status.json")
