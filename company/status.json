@@ -1,18 +1,19 @@
 {
   "updated": "2026-11-28",
   "project": "kiw-mai-son",
-  "run": "MD เดินเองค้างคืน — รอบ T9 + T10",
-  "note": "สถานะล่าสุดจากการรัน company (Workflow) จริง — อัปเดตทุกครั้งที่รันเสร็จ",
+  "run": "MD เดินเองค้างคืน — รอบสุดท้าย T11 + T13 (จบคืน)",
+  "note": "สถานะล่าสุดจากการรัน company (Workflow) จริง",
   "activities": [
-    { "role": "MD", "model": "opus", "text": "sync main + วางแผน: เลือก T9, T10" },
-    { "role": "Junior", "model": "haiku", "text": "build T9: สคริปต์ตั้ง Rich menu (จองคิว/นัดของฉัน/ติดต่อร้าน)", "status": "done" },
-    { "role": "UX", "model": "sonnet", "text": "build T10: Landing page (ลองจองร้านเดโม + QR + ใครทำ)", "status": "done" },
-    { "role": "QA", "model": "sonnet", "text": "ตรวจ T9+T10: 151 tests ผ่าน → พร้อมรีวิว", "status": "done" },
-    { "role": "MD", "model": "opus", "text": "แก้ conflict T9 + merge PR #8, #9 เข้า main", "status": "done" }
+    { "role": "MD", "model": "opus", "text": "sync main + วางแผน: เลือก T11, T13" },
+    { "role": "Senior", "model": "sonnet", "text": "build T11: PromptPay QR payload (EMVCo + CRC16)", "status": "done" },
+    { "role": "UX", "model": "sonnet", "text": "build T13: หน้า onboarding ร้าน (วาง token/ตั้งค่า/rich menu)", "status": "done" },
+    { "role": "QA", "model": "sonnet", "text": "ตรวจ T11+T13: 206 tests ผ่าน → พร้อมรีวิว", "status": "done" },
+    { "role": "MD", "model": "opus", "text": "merge T11 (#10) · ปล่อย T13 (#11) ให้คนรีวิว (งานความปลอดภัย H8)", "status": "done" }
   ],
-  "merged": ["T2–T8", "T9 (#8)", "T10 (#9)"],
-  "onMain": ["T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8", "T9", "T10"],
-  "next": "T11 PromptPay QR / T13 onboarding / T14 PDPA / T15 monitoring",
-  "humanTodo": "H5/H6/H7: deploy + ลองมือถือจริง, ใส่ลิงก์/QR/รูปจริงในหน้า landing",
+  "merged": ["T2–T10", "T11 (#10)"],
+  "onMain": ["T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8", "T9", "T10", "T11"],
+  "openForHuman": "T13 (#11) — รีวิวความปลอดภัย onboarding ก่อน merge",
+  "next": "T12 render QR ภาพ, T14 PDPA, T15 monitoring",
+  "humanTodo": "H3/H5/H6/H7/H8: สมัคร/deploy/ลองมือถือ/ตั้ง ONBOARDING_INVITE_CODE/รีวิว T13",
   "knownBug": "หน้ายืนยันโชว์เวลา '10:00-10:00' ควรเป็น 10:00-10:30"
 }
