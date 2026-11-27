@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>idea-lab</title>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600;700&display=swap");
+      :root { color-scheme: dark; }
+      * { box-sizing: border-box; font-family: "IBM Plex Sans Thai", sans-serif; }
+      body { margin: 0; background: #0f1320; color: #eaf0fa; display: flex; min-height: 100vh; align-items: center; justify-content: center; padding: 24px; }
+      .wrap { max-width: 720px; width: 100%; }
+      h1 { font-size: 1.6rem; margin: 0 0 4px; }
+      p.sub { color: #93a3c2; margin: 0 0 24px; }
+      .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+      @media (max-width: 640px) { .cards { grid-template-columns: 1fr; } }
+      a.card { display: block; text-decoration: none; color: inherit; background: #191f2f; border: 1px solid #2b3550; border-radius: 12px; padding: 20px; transition: 0.15s; }
+      a.card:hover { border-color: #3b82f6; transform: translateY(-2px); }
+      .emoji { font-size: 1.8rem; }
+      h2 { font-size: 1.05rem; margin: 10px 0 6px; }
+      .desc { color: #93a3c2; font-size: 0.85rem; line-height: 1.5; }
+      .tag { display: inline-block; font-size: 0.7rem; color: #38bdf8; margin-top: 8px; }
+      .soon { opacity: 0.6; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <h1>🧪 idea-lab</h1>
+      <p class="sub">เครื่องมือคิดไอเดีย + ทดสอบ แบบ 0 token</p>
+      <div class="cards">
+        <a class="card" href="market/index.html">
+          <div class="emoji">👥</div>
+          <h2>Market Simulator</h2>
+          <div class="desc">ทดสอบข้อเสนอกับ 1,000 personas ตามกลุ่มเป้าหมาย ดูสัดส่วน ซื้อ/แนะนำต่อ/ขอคิด/ไม่ซื้อ รันซ้ำได้ด้วย seed ส่งออก CSV/JSON</div>
+          <span class="tag">0 token · reproducible</span>
+        </a>
+        <a class="card soon" href="studio/index.html">
+          <div class="emoji">🏢</div>
+          <h2>Company Studio</h2>
+          <div class="desc">ทีม AI แบ่งงานข้ามโมเดล (Opus/Sonnet/Haiku) ลงมือทำโปรเจกต์จริงแบบประหยัด token (Workflow orchestration)</div>
+          <span class="tag">กำลังตั้งค่า</span>
+        </a>
+      </div>
+    </div>
+  </body>
+</html>

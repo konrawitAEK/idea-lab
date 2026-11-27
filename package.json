@@ -1,0 +1,11 @@
+{
+  "name": "idea-lab",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Zero-token browser tools for idea testing (market simulator) and cost-efficient project execution (company).",
+  "scripts": {
+    "test": "node --test",
+    "serve": "python3 -m http.server 8080"
+  }
+}
