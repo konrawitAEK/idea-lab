@@ -162,9 +162,9 @@ checkout branch นั้นแล้วรัน test ซ้ำเองเพ�
 ${CWD}
 จัดการ PR ${build.prUrl} (branch ${build.branch}) ให้เข้า main:
 1. รอ CI ให้เขียวก่อน: gh pr checks ${build.prUrl} --watch
-2. ถ้า branch ตามหลัง main (ต้อง up-to-date ตาม branch protection) ให้ gh pr update-branch แล้วรอ CI เขียวอีกครั้ง
-3. ถ้า CI เขียวทั้งหมด → gh pr merge ${build.prUrl} --squash --delete-branch
-ห้าม merge ถ้า CI ไม่เขียว หรือมี conflict — ในกรณีนั้นอย่าฝืน ให้รายงาน merged=false พร้อมเหตุผลใน note และปล่อย PR ไว้ให้คนดู.
+2. ถ้า branch ตามหลัง main ลอง  gh pr update-branch ก่อน. ถ้าชน conflict และ **ไฟล์ที่ชนมีแค่ TASKS.md** ให้แก้เองแบบ union: checkout branch, merge origin/main, ใน TASKS.md เก็บเครื่องหมาย [x] ของทุกงานที่ฝั่งใดฝั่งหนึ่งติ๊ก และเก็บบรรทัด Log ของทั้งสองฝั่ง (ลบ marker <<<< ==== >>>>), commit (--no-edit), push. ถ้าไฟล์อื่นชนด้วย อย่าฝืน.
+3. เมื่อ branch up-to-date และ CI เขียวทั้งหมด → gh pr merge ${build.prUrl} --squash --delete-branch
+ห้าม merge ถ้า CI ไม่เขียว หรือมี conflict ในไฟล์โค้ด — รายงาน merged=false พร้อมเหตุผลใน note และปล่อย PR ไว้ให้คนดู.
 ส่งข้อมูลตาม schema.`,
       { phase: "ปิดงาน (MD)", label: `merge:${task.id}`, model: MODEL.opus, schema: MERGE_SCHEMA },
     );
