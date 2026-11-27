@@ -1,18 +1,18 @@
 {
   "updated": "2026-11-28",
   "project": "kiw-mai-son",
-  "run": "MD เดินเองค้างคืน — รอบ T5 + T6",
+  "run": "MD เดินเองค้างคืน — รอบ T7 + T8",
   "note": "สถานะล่าสุดจากการรัน company (Workflow) จริง — อัปเดตทุกครั้งที่รันเสร็จ",
   "activities": [
-    { "role": "MD", "model": "opus", "text": "sync main + วางแผน: เลือก T5, T6" },
-    { "role": "UX", "model": "sonnet", "text": "build T5: หน้าลูกค้าจองคิว LIFF (บริการ→ช่าง→วัน→เวลา→ยืนยัน)", "status": "done" },
-    { "role": "Senior", "model": "sonnet", "text": "build T6: LINE webhook + ถอดรหัส channel (AES-GCM)", "status": "done" },
-    { "role": "QA", "model": "sonnet", "text": "ตรวจ T5+T6: 67 tests ผ่าน → พร้อมรีวิว", "status": "done" },
-    { "role": "MD", "model": "opus", "text": "merge PR #4, #5 เข้า main (CI เขียว)", "status": "done" }
+    { "role": "MD", "model": "opus", "text": "sync main + วางแผน: เลือก T7, T8" },
+    { "role": "Senior", "model": "sonnet", "text": "build T7: แจ้งเตือนนัดอัตโนมัติ 24 ชม. (ยืนยันมา/ขอเลื่อน)", "status": "done" },
+    { "role": "UX", "model": "sonnet", "text": "build T8: หน้าแอดมินร้าน (ตาราง/ลงคิวแทน/ปิดเวลา/ยกเลิก)", "status": "done" },
+    { "role": "QA", "model": "sonnet", "text": "ตรวจ T7+T8: 135 tests ผ่าน → พร้อมรีวิว", "status": "done" },
+    { "role": "MD", "model": "opus", "text": "merge PR #6, #7 เข้า main (CI เขียว)", "status": "done" }
   ],
-  "merged": ["T2 (#1)", "T3 (#2)", "T4 (#3)", "T5 (#4)", "T6 (#5)"],
-  "onMain": ["T1", "T2", "T3", "T4", "T5", "T6"],
-  "next": "T7 reminder / T8 owner admin",
-  "humanTodo": "H5/H6: deploy LIFF+functions, ลองบนมือถือจริง (LIFF token, 409 กันซ้อน, เตือนนัด)",
-  "knownBug": "หน้ายืนยันโชว์เวลา '10:00-10:00' ควรเป็น 10:00-10:30 (บริการ 30 นาที)"
+  "merged": ["T2 (#1)", "T3 (#2)", "T4 (#3)", "T5 (#4)", "T6 (#5)", "T7 (#6)", "T8 (#7)"],
+  "onMain": ["T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8"],
+  "next": "T9 rich menu / T10 landing / T11 PromptPay QR",
+  "humanTodo": "H5/H6: deploy + ลองบนมือถือจริง (จอง, เตือนนัด+ปุ่ม, หน้าแอดมิน)",
+  "knownBug": "หน้ายืนยันโชว์เวลา '10:00-10:00' ควรเป็น 10:00-10:30"
 }
