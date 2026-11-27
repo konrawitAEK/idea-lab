@@ -5,28 +5,154 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Company Studio — idea-lab</title>
     <style>
-      * { box-sizing: border-box; font-family: system-ui, "IBM Plex Sans Thai", sans-serif; }
-      body { margin: 0; background: #0f1320; color: #eaf0fa; display: flex; min-height: 100vh; align-items: center; justify-content: center; padding: 24px; }
-      .wrap { max-width: 560px; }
-      h1 { margin: 0 0 8px; }
-      p { color: #93a3c2; line-height: 1.6; }
-      a { color: #38bdf8; }
-      code { background: #191f2f; padding: 2px 6px; border-radius: 5px; }
+      @import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600;700&display=swap");
+      :root {
+        --bg: #12151e; --panel: #1b202e; --border: #2c344a; --text: #e2e8f0; --muted: #94a3b8;
+        --opus: #f59e0b; --sonnet: #3b82f6; --haiku: #10b981;
+      }
+      * { box-sizing: border-box; font-family: "IBM Plex Sans Thai", sans-serif; }
+      body { margin: 0; background: var(--bg); color: var(--text); }
+      header { padding: 12px 18px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+      h1 { font-size: 1.05rem; margin: 0; }
+      a { color: #38bdf8; text-decoration: none; }
+      .wrap { display: grid; grid-template-columns: 1fr 320px; gap: 14px; padding: 14px; }
+      @media (max-width: 800px) { .wrap { grid-template-columns: 1fr; } }
+      .stage { background: #0e1118; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+      canvas { width: 100%; height: 440px; display: block; image-rendering: pixelated; }
+      .side { display: flex; flex-direction: column; gap: 12px; }
+      .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+      h2 { font-size: 0.95rem; margin: 0 0 8px; }
+      .roles { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-size: 0.78rem; }
+      .role { padding: 5px 8px; border-radius: 6px; background: #12151e; border-left: 3px solid #fff; display: flex; justify-content: space-between; }
+      p { color: var(--muted); font-size: 0.84rem; line-height: 1.55; margin: 6px 0; }
+      code { background: #12151e; padding: 1px 5px; border-radius: 5px; font-size: 0.82rem; }
+      button { width: 100%; padding: 8px; border: none; border-radius: 7px; background: #2563eb; color: #fff; font-weight: 600; cursor: pointer; }
     </style>
   </head>
   <body>
+    <header>
+      <h1>🏢 Company Studio <span style="color:var(--muted);font-weight:400;font-size:0.8rem">(ภาพจำลองทีม · ตัวจริงรันผ่าน Claude Code)</span></h1>
+      <a href="../index.html">← idea-lab</a>
+    </header>
+
     <div class="wrap">
-      <h1>🏢 Company Studio</h1>
-      <p>
-        ทีม AI แบ่งงานข้ามโมเดล (Opus นำ / Sonnet กลาง / Haiku งานย่อย) เพื่อลงมือทำโปรเจกต์จริง
-        แบบประหยัด token — ทำเป็น <b>Workflow orchestration</b>: ตัวนำวางแผน → กระจายงานให้ subagent
-        โมเดลถูกกว่าทำพร้อมกัน → ตรวจผล
-      </p>
-      <p>
-        ตัวสั่งงานจริงไม่ได้อยู่ในหน้าเว็บ (รันผ่าน Claude Code) — ดูวิธีใช้ที่
-        <code>company/</code> ใน repo นี้
-      </p>
-      <p><a href="../index.html">← กลับ idea-lab</a></p>
+      <div class="stage"><canvas id="c" width="640" height="440"></canvas></div>
+
+      <div class="side">
+        <div class="card">
+          <h2>ทีม & โมเดล</h2>
+          <div class="roles">
+            <div class="role" style="border-color:var(--opus)"><span>👑 MD</span><span>Opus</span></div>
+            <div class="role" style="border-color:var(--haiku)"><span>🤝 HR</span><span>Haiku</span></div>
+            <div class="role" style="border-color:var(--sonnet)"><span>📋 PM</span><span>Sonnet</span></div>
+            <div class="role" style="border-color:var(--sonnet)"><span>🎨 UX</span><span>Sonnet</span></div>
+            <div class="role" style="border-color:var(--sonnet)"><span>🧠 Senior</span><span>Sonnet</span></div>
+            <div class="role" style="border-color:var(--haiku)"><span>📣 Mkt</span><span>Haiku</span></div>
+            <div class="role" style="border-color:var(--haiku)"><span>💻 Junior</span><span>Haiku</span></div>
+            <div class="role" style="border-color:var(--haiku)"><span>🧪 QA</span><span>Haiku</span></div>
+          </div>
+          <button id="dispatch" style="margin-top:10px">▶ สั่งงานใหม่ (ดูวิ่งส่งงาน)</button>
+        </div>
+        <div class="card">
+          <h2>นี่คืออะไร</h2>
+          <p>ภาพจำลองให้ดูเพลิน ๆ ว่าทีมแบ่งงานข้ามโมเดลยังไง — <b>Opus</b> นำ, <b>Sonnet</b> งานกลาง, <b>Haiku</b> งานย่อย เพื่อประหยัด token</p>
+          <p>ตัวที่ทำงานจริง (สร้างคิวไม่ซ้อนจาก TASKS.md) เป็น Workflow รันผ่าน Claude Code — ดู <code>company/README.md</code></p>
+        </div>
+      </div>
     </div>
+
+    <script>
+      const canvas = document.getElementById("c");
+      const ctx = canvas.getContext("2d");
+      const COLOR = { opus: "#f59e0b", sonnet: "#3b82f6", haiku: "#10b981" };
+      const ZONES = [
+        { label: "LEADERSHIP (Opus / Haiku)", y: 40, h: 110 },
+        { label: "PRODUCT & DESIGN (Sonnet)", y: 175, h: 110 },
+        { label: "ENGINEERING & QA (Sonnet / Haiku)", y: 310, h: 115 },
+      ];
+      const staff = [
+        { id: "md", name: "MD", model: "opus", hx: 150, hy: 95, hair: "#f59e0b", shirt: "#78350f", crown: true },
+        { id: "hr", name: "HR", model: "haiku", hx: 470, hy: 95, hair: "#ec4899", shirt: "#065f46" },
+        { id: "pm", name: "PM", model: "sonnet", hx: 130, hy: 230, hair: "#60a5fa", shirt: "#1e3a8a" },
+        { id: "ux", name: "UX", model: "sonnet", hx: 320, hy: 230, hair: "#f472b6", shirt: "#831843" },
+        { id: "mkt", name: "Mkt", model: "haiku", hx: 500, hy: 230, hair: "#fb923c", shirt: "#7c2d12" },
+        { id: "senior", name: "Senior", model: "sonnet", hx: 130, hy: 370, hair: "#a855f7", shirt: "#312e81" },
+        { id: "jr", name: "Junior", model: "haiku", hx: 320, hy: 370, hair: "#34d399", shirt: "#064e3b" },
+        { id: "qa", name: "QA", model: "haiku", hx: 500, hy: 370, hair: "#fbbf24", shirt: "#047857" },
+      ];
+      const CHATTER = ["คิดอยู่…", "โค้ดเสร็จ!", "เทสผ่าน ✅", "รีวิวหน่อย", "ส่งต่อ →", "แก้บั๊ก", "ดีไซน์เสร็จ", "เปิด PR แล้ว", "ลด token", "ทำต่อ…"];
+      staff.forEach((p) => { p.x = p.hx; p.y = p.hy; p.tx = p.hx; p.ty = p.hy; p.bubble = ""; p.bt = 0; p.wander = 60 + Math.random() * 120; });
+
+      function roundRect(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
+
+      function drawChar(p, tick) {
+        const moving = Math.hypot(p.tx - p.x, p.ty - p.y) > 1.5;
+        const bounce = moving ? Math.sin(tick * 0.3) * 3 : Math.sin(tick * 0.05) * 1.2;
+        const x = Math.round(p.x), y = Math.round(p.y + bounce);
+        // desk
+        ctx.fillStyle = "#23293a"; ctx.fillRect(p.hx - 30, p.hy + 18, 60, 22);
+        ctx.fillStyle = "#38bdf8"; ctx.fillRect(p.hx - 8, p.hy + 12, 16, 10);
+        // shadow
+        ctx.fillStyle = "rgba(0,0,0,0.35)"; ctx.beginPath(); ctx.ellipse(x, p.y + 20, 12, 4, 0, 0, 7); ctx.fill();
+        // legs
+        const leg = moving ? Math.sin(tick * 0.3) * 3 : 0;
+        ctx.fillStyle = "#1e293b"; ctx.fillRect(x - 6, y + 8 + leg, 4, 9); ctx.fillRect(x + 2, y + 8 - leg, 4, 9);
+        // body + head
+        ctx.fillStyle = p.shirt; ctx.fillRect(x - 8, y - 4, 16, 13);
+        ctx.fillStyle = "#fde68a"; ctx.fillRect(x - 9, y - 20, 18, 16);
+        ctx.fillStyle = p.hair; ctx.fillRect(x - 10, y - 23, 20, 6);
+        if (p.crown) { ctx.fillStyle = "#facc15"; ctx.fillRect(x - 5, y - 28, 10, 5); }
+        ctx.fillStyle = "#0f172a"; ctx.fillRect(x - 4, y - 13, 2, 3); ctx.fillRect(x + 2, y - 13, 2, 3);
+        // label
+        ctx.textAlign = "center"; ctx.font = "bold 10px monospace"; ctx.fillStyle = COLOR[p.model];
+        ctx.fillText(`[${p.model}]`, x, y + 32); ctx.fillStyle = "#f8fafc"; ctx.font = "bold 11px sans-serif";
+        ctx.fillText(p.name, x, y + 44);
+        // bubble
+        if (p.bubble) {
+          ctx.font = "12px sans-serif"; const w = ctx.measureText(p.bubble).width + 14;
+          ctx.fillStyle = "#fff"; roundRect(x - w / 2, y - 44, w, 20, 6); ctx.fill();
+          ctx.fillStyle = "#0f172a"; ctx.fillText(p.bubble, x, y - 30);
+        }
+      }
+
+      let tick = 0;
+      function frame() {
+        tick++;
+        ctx.clearRect(0, 0, 640, 440);
+        ctx.strokeStyle = "#1e2433"; ctx.lineWidth = 1;
+        for (let g = 0; g < 640; g += 40) { ctx.beginPath(); ctx.moveTo(g, 0); ctx.lineTo(g, 440); ctx.stroke(); }
+        for (let g = 0; g < 440; g += 40) { ctx.beginPath(); ctx.moveTo(0, g); ctx.lineTo(640, g); ctx.stroke(); }
+        ZONES.forEach((z) => {
+          ctx.fillStyle = "rgba(255,255,255,0.03)"; ctx.fillRect(40, z.y, 560, z.h);
+          ctx.fillStyle = "#64748b"; ctx.font = "11px sans-serif"; ctx.textAlign = "left"; ctx.fillText(z.label, 48, z.y + 16);
+        });
+        staff.forEach((p) => {
+          // ambient wandering so they keep moving (แก้เบื่อ)
+          p.wander--;
+          if (p.wander <= 0) {
+            p.tx = p.hx + (Math.random() * 90 - 45);
+            p.ty = p.hy + (Math.random() * 40 - 20);
+            p.wander = 50 + Math.random() * 160;
+            if (Math.random() < 0.5) { p.bubble = CHATTER[Math.floor(Math.random() * CHATTER.length)]; p.bt = tick + 90; }
+          }
+          if (p.bt && tick > p.bt) p.bubble = "";
+          p.x += (p.tx - p.x) * 0.08; p.y += (p.ty - p.y) * 0.08;
+        });
+        [...staff].sort((a, b) => a.y - b.y).forEach((p) => drawChar(p, tick));
+        requestAnimationFrame(frame);
+      }
+      frame();
+
+      // optional: a scripted "ส่งงาน" relay for fun
+      function goTo(p, destId, text) {
+        const d = staff.find((s) => s.id === destId);
+        p.tx = d.hx + 30; p.ty = d.hy; p.bubble = text; p.bt = tick + 120; p.wander = 200;
+        setTimeout(() => { p.tx = p.hx; p.ty = p.hy; p.wander = 40; }, 1300);
+      }
+      const RELAY = [["md", "pm", "อนุมัติ + เป้าหมาย"], ["pm", "ux", "บรีฟงาน"], ["ux", "jr", "ส่งสเปก"], ["senior", "jr", "วาง API"], ["jr", "qa", "โค้ดเสร็จ ส่งเทส"], ["qa", "mkt", "ผ่าน! ทำโพสต์"]];
+      document.getElementById("dispatch").addEventListener("click", () => {
+        RELAY.forEach(([a, b, t], i) => setTimeout(() => goTo(staff.find((s) => s.id === a), b, t), i * 900));
+      });
+    </script>
   </body>
 </html>
