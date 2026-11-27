@@ -1,16 +1,18 @@
 {
   "updated": "2026-11-28",
   "project": "kiw-mai-son",
-  "run": "MD เดินเองค้างคืน — รอบ T4",
+  "run": "MD เดินเองค้างคืน — รอบ T5 + T6",
   "note": "สถานะล่าสุดจากการรัน company (Workflow) จริง — อัปเดตทุกครั้งที่รันเสร็จ",
   "activities": [
-    { "role": "MD", "model": "opus", "text": "sync main + วางแผน: เลือก T4" },
-    { "role": "Senior", "model": "sonnet", "text": "build T4: Booking API (slots/create/cancel) + verify LIFF token", "status": "done" },
-    { "role": "QA", "model": "sonnet", "text": "ตรวจ T4: 51 tests ผ่าน, 409 กันจองซ้ำ → พร้อมรีวิว", "status": "done" },
-    { "role": "MD", "model": "opus", "text": "merge PR #3 เข้า main (CI เขียว)", "status": "done" }
+    { "role": "MD", "model": "opus", "text": "sync main + วางแผน: เลือก T5, T6" },
+    { "role": "UX", "model": "sonnet", "text": "build T5: หน้าลูกค้าจองคิว LIFF (บริการ→ช่าง→วัน→เวลา→ยืนยัน)", "status": "done" },
+    { "role": "Senior", "model": "sonnet", "text": "build T6: LINE webhook + ถอดรหัส channel (AES-GCM)", "status": "done" },
+    { "role": "QA", "model": "sonnet", "text": "ตรวจ T5+T6: 67 tests ผ่าน → พร้อมรีวิว", "status": "done" },
+    { "role": "MD", "model": "opus", "text": "merge PR #4, #5 เข้า main (CI เขียว)", "status": "done" }
   ],
-  "merged": ["T2 (#1)", "T3 (#2)", "T4 (#3)"],
-  "onMain": ["T1", "T2", "T3", "T4"],
-  "next": "T5 — LIFF customer page",
-  "humanTodo": "H5 deploy จริง: ตั้ง secret LINE_LOGIN_CHANNEL_ID, ลอง LIFF token + 409 บนมือถือ"
+  "merged": ["T2 (#1)", "T3 (#2)", "T4 (#3)", "T5 (#4)", "T6 (#5)"],
+  "onMain": ["T1", "T2", "T3", "T4", "T5", "T6"],
+  "next": "T7 reminder / T8 owner admin",
+  "humanTodo": "H5/H6: deploy LIFF+functions, ลองบนมือถือจริง (LIFF token, 409 กันซ้อน, เตือนนัด)",
+  "knownBug": "หน้ายืนยันโชว์เวลา '10:00-10:00' ควรเป็น 10:00-10:30 (บริการ 30 นาที)"
 }
