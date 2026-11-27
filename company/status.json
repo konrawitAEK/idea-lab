@@ -1,18 +1,18 @@
 {
   "updated": "2026-11-28",
   "project": "kiw-mai-son",
-  "run": "MD เดินเองค้างคืน — รอบ T7 + T8",
+  "run": "MD เดินเองค้างคืน — รอบ T9 + T10",
   "note": "สถานะล่าสุดจากการรัน company (Workflow) จริง — อัปเดตทุกครั้งที่รันเสร็จ",
   "activities": [
-    { "role": "MD", "model": "opus", "text": "sync main + วางแผน: เลือก T7, T8" },
-    { "role": "Senior", "model": "sonnet", "text": "build T7: แจ้งเตือนนัดอัตโนมัติ 24 ชม. (ยืนยันมา/ขอเลื่อน)", "status": "done" },
-    { "role": "UX", "model": "sonnet", "text": "build T8: หน้าแอดมินร้าน (ตาราง/ลงคิวแทน/ปิดเวลา/ยกเลิก)", "status": "done" },
-    { "role": "QA", "model": "sonnet", "text": "ตรวจ T7+T8: 135 tests ผ่าน → พร้อมรีวิว", "status": "done" },
-    { "role": "MD", "model": "opus", "text": "merge PR #6, #7 เข้า main (CI เขียว)", "status": "done" }
+    { "role": "MD", "model": "opus", "text": "sync main + วางแผน: เลือก T9, T10" },
+    { "role": "Junior", "model": "haiku", "text": "build T9: สคริปต์ตั้ง Rich menu (จองคิว/นัดของฉัน/ติดต่อร้าน)", "status": "done" },
+    { "role": "UX", "model": "sonnet", "text": "build T10: Landing page (ลองจองร้านเดโม + QR + ใครทำ)", "status": "done" },
+    { "role": "QA", "model": "sonnet", "text": "ตรวจ T9+T10: 151 tests ผ่าน → พร้อมรีวิว", "status": "done" },
+    { "role": "MD", "model": "opus", "text": "แก้ conflict T9 + merge PR #8, #9 เข้า main", "status": "done" }
   ],
-  "merged": ["T2 (#1)", "T3 (#2)", "T4 (#3)", "T5 (#4)", "T6 (#5)", "T7 (#6)", "T8 (#7)"],
-  "onMain": ["T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8"],
-  "next": "T9 rich menu / T10 landing / T11 PromptPay QR",
-  "humanTodo": "H5/H6: deploy + ลองบนมือถือจริง (จอง, เตือนนัด+ปุ่ม, หน้าแอดมิน)",
+  "merged": ["T2–T8", "T9 (#8)", "T10 (#9)"],
+  "onMain": ["T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8", "T9", "T10"],
+  "next": "T11 PromptPay QR / T13 onboarding / T14 PDPA / T15 monitoring",
+  "humanTodo": "H5/H6/H7: deploy + ลองมือถือจริง, ใส่ลิงก์/QR/รูปจริงในหน้า landing",
   "knownBug": "หน้ายืนยันโชว์เวลา '10:00-10:00' ควรเป็น 10:00-10:30"
 }
