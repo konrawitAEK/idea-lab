@@ -1,16 +1,18 @@
 {
   "updated": "2026-11-28",
   "project": "kiw-mai-son",
-  "run": "เสร็จโค้ดทั้งหมด — T1–T18 บน main ครบ",
-  "note": "MD หยุดแล้ว: ไม่มีงาน AI เหลือ (เหลือแต่ [HUMAN])",
+  "run": "รอบ follow-up — T19 แก้บั๊กเวลา + T20 push มัดจำ",
+  "note": "สถานะล่าสุดจากการรัน company (Workflow) จริง",
   "activities": [
-    { "role": "MD", "model": "opus", "text": "merge T17 (billing) #16 + T18 (referral) #17 เข้า main", "status": "done" },
-    { "role": "QA", "model": "sonnet", "text": "ตรวจ T18: 391 tests ผ่าน → พร้อมรีวิว", "status": "done" },
-    { "role": "MD", "model": "opus", "text": "โค้ด T1–T18 ครบ — ส่งต่อให้คนทำงาน H (deploy/มือถือ/pilot)", "status": "done" }
+    { "role": "MD", "model": "opus", "text": "วางแผน: T19 (บั๊กเวลา) + T20 (push มัดจำ)" },
+    { "role": "Junior", "model": "haiku", "text": "build T19: โชว์เวลา start-end (10:00-10:30)", "status": "done" },
+    { "role": "Senior", "model": "sonnet", "text": "build T20: push แจ้งลูกค้าตอนยืนยัน/ปฏิเสธ/auto-cancel มัดจำ", "status": "done" },
+    { "role": "QA", "model": "sonnet", "text": "ตรวจ: 405 tests ผ่าน → พร้อมรีวิว", "status": "done" },
+    { "role": "MD", "model": "opus", "text": "merge T20 (#20) + resolve/merge T19 (#19)", "status": "done" }
   ],
-  "merged": ["T1–T18 ทั้งหมดบน main"],
-  "onMain": ["T1","T2","T3","T4","T5","T6","T7","T8","T9","T10","T11","T12","T13","T14","T15","T16","T17","T18"],
-  "next": "เหลือแต่งานคน (H1–H10): คุยร้าน, สมัคร LINE/Supabase, deploy, ลองมือถือ, หาร้านนำร่อง",
-  "humanTodo": "H3/H5/H6/H7/H8 + ตั้ง secrets ทั้งหมด (ONBOARDING_INVITE_CODE, FOUNDER_LINE_USER_ID, PromptPay ID ฯลฯ), รีวิวข้อความกฎหมาย",
-  "knownBug": "หน้ายืนยันโชว์เวลา '10:00-10:00' ควรเป็น 10:00-10:30"
+  "merged": ["T1–T18", "T19 (#19)", "T20 (#20)"],
+  "onMain": ["T1..T20 + checklist"],
+  "backlog": "T21 นัดของฉัน · T22 ขอเลื่อน · T23 บล็อกร้านหมดอายุ · T24 CSV fallback · T25 ปิดลูปยืนยันจอง",
+  "next": "รอเจ้าของสั่งว่าจะให้ MD ทำ T21-T25 ต่อไหม",
+  "humanTodo": "ดู docs/HUMAN-CHECKLIST.md — deploy, secrets, มือถือจริง, กฎหมาย, นำร่อง"
 }
