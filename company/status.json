@@ -1,17 +1,16 @@
 {
   "updated": "2026-11-28",
   "project": "kiw-mai-son",
-  "run": "MD เดินเองต่อ — รอบ T15+T16 + resolve/merge T13",
-  "note": "สถานะล่าสุดจากการรัน company (Workflow) จริง",
+  "run": "เสร็จโค้ดทั้งหมด — T1–T18 บน main ครบ",
+  "note": "MD หยุดแล้ว: ไม่มีงาน AI เหลือ (เหลือแต่ [HUMAN])",
   "activities": [
-    { "role": "Senior", "model": "sonnet", "text": "build T15: health check + แจ้งเตือน LINE เมื่อระบบ error", "status": "done" },
-    { "role": "UX", "model": "sonnet", "text": "build T16: สถิติรายเดือนต่อร้าน + สรุปวันที่ 25 + ลิงก์จ่าย", "status": "done" },
-    { "role": "QA", "model": "sonnet", "text": "ตรวจ T15+T16: 277 tests ผ่าน → merge #14, #15", "status": "done" },
-    { "role": "MD", "model": "opus", "text": "resolve conflict 8 ไฟล์ของ T13 + ตรวจ 310 tests + merge PR #11", "status": "done" }
+    { "role": "MD", "model": "opus", "text": "merge T17 (billing) #16 + T18 (referral) #17 เข้า main", "status": "done" },
+    { "role": "QA", "model": "sonnet", "text": "ตรวจ T18: 391 tests ผ่าน → พร้อมรีวิว", "status": "done" },
+    { "role": "MD", "model": "opus", "text": "โค้ด T1–T18 ครบ — ส่งต่อให้คนทำงาน H (deploy/มือถือ/pilot)", "status": "done" }
   ],
-  "merged": ["T2–T12", "T14", "T15 (#14)", "T16 (#15)", "T13 (#11)"],
-  "onMain": ["T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8", "T9", "T10", "T11", "T12", "T13", "T14", "T15", "T16"],
-  "next": "T17 billing (ลิงก์จ่ายรายร้าน) → T18 referral — แล้วเหลือแต่งานคน",
-  "humanTodo": "H3/H5/H6/H7/H8: deploy ทั้งหมด, ลองมือถือจริง, ตั้ง secrets/ONBOARDING_INVITE_CODE, รีวิวข้อความกฎหมาย",
+  "merged": ["T1–T18 ทั้งหมดบน main"],
+  "onMain": ["T1","T2","T3","T4","T5","T6","T7","T8","T9","T10","T11","T12","T13","T14","T15","T16","T17","T18"],
+  "next": "เหลือแต่งานคน (H1–H10): คุยร้าน, สมัคร LINE/Supabase, deploy, ลองมือถือ, หาร้านนำร่อง",
+  "humanTodo": "H3/H5/H6/H7/H8 + ตั้ง secrets ทั้งหมด (ONBOARDING_INVITE_CODE, FOUNDER_LINE_USER_ID, PromptPay ID ฯลฯ), รีวิวข้อความกฎหมาย",
   "knownBug": "หน้ายืนยันโชว์เวลา '10:00-10:00' ควรเป็น 10:00-10:30"
 }
